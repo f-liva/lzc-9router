@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # 9router costruito dal NOSTRO fork, non dall'immagine upstream: il branch `lzc`
-# di f-liva/9router e' la release upstream v0.5.99 piu' i cinque fix che upstream
+# di f-liva/9router e' la release upstream v0.5.119 piu' i cinque fix che upstream
 # non ha (ancora) assorbito:
 #   #3683  il path Claude su forced-SSE->JSON
 #   #3693  l'echo del modello richiesto invece di quello del provider
@@ -8,19 +8,20 @@
 #   (no PR) shouldTreatAsNonStreaming(), vedi sotto
 #   #4695  parseClaudeSSEToMessage(), vedi sotto
 #
-# VERIFICATO IL 09/10/2026 su v0.5.99 (commit ce4460ef): nessuno dei primi quattro e'
-# stato assorbito. v0.5.99 e' una release NON TAGGATA: i tag upstream si fermano
-# a v0.5.95, la versione vera si legge in package.json su master e nel commit di
-# release (subject `# v0.X.YY (data)`). Guardare solo i tag fa perdere release.
-# La #3683 resta un caso da ispezionare a mano a ogni upgrade: upstream ha
-# reimplementato openAICompletionToClaudeMessage INLINE in
-# open-sse/handlers/chatCore/nonStreamingHandler.js, ma senza i nostri due
-# pezzi (l'echo di requestModel e `content: []` sulle completion vuote). La
-# risoluzione corretta e' tenere il NOSTRO modulo completionToClaude.js e
-# lasciare che il merge rimuova l'inline upstream: il conflitto cade sulla sola
-# riga di import, e il controllo da fare dopo e'
-# `grep -c 'function openAICompletionToClaudeMessage' nonStreamingHandler.js` = 0
-# (una doppia definizione non rompe il merge, rompe il bundle a runtime).
+# VERIFICATO IL 19/11/2026 su v0.5.119 (commit 1855aa44, package.json ancora a
+# 0.5.116: fa fede il subject del commit di release `# v0.X.YY (data)`, i tag
+# spesso mancano). Nessuna delle nostre PR e' stata mergiata, ma la #3683 e'
+# assorbita a META': upstream ha spostato openAICompletionToClaudeMessage in
+# open-sse/translator/concerns/claudeMessage.js e converte a Claude anche il path
+# codex/Responses di handleForcedSSEToJson. Risoluzione adottata: il nostro
+# modulo completionToClaude.js e responsesToClaudeMessage() sono ELIMINATI; nel
+# modulo upstream restano solo i nostri due pezzi, il parametro `requestModel`
+# (echo del modello richiesto) e `content: []` sulle completion vuote. Upstream
+# (#4789) ha scelto il blocco `{type:"text",text:""}`: lo rifiutiamo perche'
+# il client lo rimanda indietro e Anthropic risponde 400 "text content blocks
+# must be non-empty", e il loro test in claude-forced-sse-json.test.js e'
+# adeguato di conseguenza. Controllo dopo ogni merge:
+# `git grep -c 'function openAICompletionToClaudeMessage'` = 1 sola definizione.
 #
 # Gli altri cinque fix nostri sono stati ASSORBITI da upstream entro v0.5.75
 # e non vanno piu' riapplicati: server_tool_use con id estraneo,
@@ -51,7 +52,7 @@
 ARG NODE_IMAGE=node:22-alpine
 ARG NINEROUTER_REPO=https://github.com/f-liva/9router.git
 # Pin sul commit, non sul branch: build riproducibile.
-ARG NINEROUTER_REF=f69891ced7237a276e8bb0c3add6680836391f69
+ARG NINEROUTER_REF=474455d80c73c7195d169c3a9fe3f2bd934a75b6
 
 FROM ${NODE_IMAGE} AS builder
 ARG NINEROUTER_REPO
