@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # 9router costruito dal NOSTRO fork, non dall'immagine upstream: il branch `lzc`
-# di f-liva/9router e' la release upstream v0.5.119 piu' i cinque fix che upstream
+# di f-liva/9router e' la release upstream v0.5.123 piu' i cinque fix che upstream
 # non ha (ancora) assorbito:
 #   #3683  il path Claude su forced-SSE->JSON
 #   #3693  l'echo del modello richiesto invece di quello del provider
@@ -8,6 +8,11 @@
 #   (no PR) shouldTreatAsNonStreaming(), vedi sotto
 #   #4695  parseClaudeSSEToMessage(), vedi sotto
 #
+# AGGIORNATO IL 03/12/2026 a v0.5.123 (commit 5ae63d22) con un merge della
+# release dentro il vecchio lzc invece di rifare i merge dei singoli branch:
+# zero conflitti, perche' quelli risolti per la .119 restano risolti. Si puo'
+# fare cosi' finche' upstream non tocca i file dei nostri fix; se il merge
+# confligge, tornare alla procedura della skill (un merge per branch).
 # VERIFICATO IL 19/11/2026 su v0.5.119 (commit 1855aa44, package.json ancora a
 # 0.5.116: fa fede il subject del commit di release `# v0.X.YY (data)`, i tag
 # spesso mancano). Nessuna delle nostre PR e' stata mergiata, ma la #3683 e'
@@ -52,7 +57,7 @@
 ARG NODE_IMAGE=node:22-alpine
 ARG NINEROUTER_REPO=https://github.com/f-liva/9router.git
 # Pin sul commit, non sul branch: build riproducibile.
-ARG NINEROUTER_REF=474455d80c73c7195d169c3a9fe3f2bd934a75b6
+ARG NINEROUTER_REF=58a4c3fd0b3b407190af02ecfd6a826c597e0e4d
 
 FROM ${NODE_IMAGE} AS builder
 ARG NINEROUTER_REPO
